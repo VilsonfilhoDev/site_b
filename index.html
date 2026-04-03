@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado de Matemática - 8º Ano</title>
+    <style>
+        :root { --primary: #1a73e8; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); margin: 0; padding: 20px; display: flex; justify-content: center; }
+        .container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 100%; max-width: 900px; }
+        .hidden { display: none; }
+        .questao { background: #fff; border: 1px solid #e0e0e0; padding: 25px; border-radius: 12px; margin-bottom: 40px; }
+        .texto-enunciado { font-size: 17px; line-height: 1.6; color: #333; white-space: pre-wrap; margin-bottom: 15px; }
+        .pergunta-final { font-weight: bold; font-size: 18px; margin-top: 15px; display: block; color: #000; }
+        .img-container { display: flex; justify-content: center; align-items: center; margin: 20px 0; width: 100%; }
+        .img-container img { max-width: 95%; height: auto; border: 1px solid #ddd; border-radius: 8px; }
+        .alternativas-lista label { display: block; background: #f8f9fa; margin-bottom: 12px; padding: 15px; border-radius: 8px; cursor: pointer; border: 1px solid #eee; transition: 0.2s; }
+        .alternativas-lista label:hover { background: #eef2f7; }
+        .grid-imgs { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .card-img { display: flex; flex-direction: column; align-items: center; padding: 10px; border: 2px solid #eee; border-radius: 10px; cursor: pointer; transition: 0.2s; }
+        .card-img:hover { background: #eef2f7; }
+        .card-img img { max-width: 100%; height: auto; margin-top: 10px; }
+        button { background: var(--primary); color: white; border: none; padding: 18px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 18px; font-weight: bold; transition: 0.3s; }
+        button:hover { opacity: 0.9; }
+        button:disabled { background: #999; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="tela-cadastro">
+        <h2 style="color: #1a73e8; border-bottom: 2px solid #1a73e8; padding-bottom: 10px; text-align: center;">📝 Simulado de Matemática - 8º Ano</h2>
+        <p>Nome Completo: <input type="text" id="nome_aluno" placeholder="Digite seu nome para iniciar..." style="width:100%; padding:15px; border-radius:8px; border:1px solid #ccc; box-sizing: border-box; font-size: 16px;"></p>
+        <button onclick="iniciar()">INICIAR SIMULADO</button>
+    </div>
+
+    <div id="tela-simulado" class="hidden">
+        <h2 id="boas-vindas" style="color: #1a73e8; border-bottom: 2px solid #1a73e8; padding-bottom: 10px;"></h2>
+        <div id="lista-questoes"></div>
+        <button id="btn-finalizar" onclick="finalizar()">FINALIZAR E ENVIAR RESPOSTAS</button>
+    </div>
+</div>
+
+<script>
+const questoesData = [
+    { n: 1, t: "Uma pessoa realizou uma prova em um concurso que continha três questões. Observe no quadro a pontuação em cada uma delas.", imgEnunciado: "imagns/Q_1.png", p: "A nota final desse concurso é a soma das notas de cada questão.Qual foi a nota final dessa pessoa?", op: ["(A) -11", "(B) -1", "(C) 0", "(D) 1", "(E) 11"], resp: "B" },
+    { n: 2, t: "Clarinda é confeiteira e comprou 15,5 kg de farinha de trigo para preparar bolos ao longo da semana. Após alguns dias de produção, percebeu que já havia utilizado 9,75 kg desse total.", p: "Qual a quantidade de farinha que ainda resta?", op: ["(A) 4,75 kg", "(B) 5,25 kg", "(C) 5,30 kg", "(D) 5,75 kg", "(E) 5,80 kg"], resp: "D" },
+    { n: 3, t: "Um cientista está estudando dois elementos químicos. A massa do primeiro elemento é 1,25 ⋅ 10⁻¹⁰ gramas. A massa do segundo elemento é 16 vezes maior que o primeiro.", p: "Qual é a massa do segundo elemento químico, em gramas, escrita em notação científica?", op: ["(A) 2 ⋅ 10⁻¹¹", "(B) 20 ⋅ 10⁻¹⁰", "(C) 2 ⋅ 10⁻⁹", "(D) 2 ⋅ 10⁹", "(E) 2 ⋅ 10¹¹"], resp: "C" },
+    { n: 4, t: "Emília tinha 200 reais em sua conta ao final do mês e, devido a uma emergência financeira, precisou sacar 450 reais dessa conta. Emília não fez mais nenhuma movimentação nessa conta até que, alguns dias depois, seu salário de 1 500 reais foi depositado.", p: "Desconsiderando qualquer incidência de juros, qual era o saldo na conta de Emília após o depósito do seu salário?", op: ["(A) 1 050", "(B) 1 250", "(C) 1 500", "(D) 1 750", "(E) 2 150"], resp: "B" },
+    { n: 5, t: "Uma vendedora estabeleceu uma meta de vender 420 peças de roupas em um mês. Em certo mês, ela vendeu apenas 5/12 de sua meta.", p: "Ao todo, quantas peças de roupa ela vendeu nesse mês?", op: ["(A) 35", "(B) 40", "(C) 84", "(D) 175", "(E) 245"], resp: "D" },
+    { n: 6, t: "Em um teatro, as cadeiras são organizadas da seguinte forma:", imgEnunciado: "imagns/Q_2.png", p: "Se esse padrão continuar, qual expressão algébrica representa a quantidade de cadeiras na fileira de número n?", op: ["(A) 6n", "(B) 2n + 4", "(C) 2n + 6", "(D) 4n + 2", "(E) 4n + 4"], resp: "D" },
+    { n: 7, t: "Em um churrasco realizado por um grupo de amigos, foram comprados 2,8 kg de carne bovina, 2,3 kg de carne suína e 3,6 kg de carne de frango. Ao final do evento, sobrou cerca de 1/3 do total da carne comprada.", p: "Ao todo, quantos quilogramas de carne foram consumidos?", op: ["(A) 4,8", "(B) 5,4", "(C) 5,8", "(D) 6,1", "(E) 7,4"], resp: "C" },
+    { n: 8, t: "Um fabricante de acessórios para celulares está analisando seus custos de produção em relação ao número de unidades fabricadas. Ele descobriu que o custo total de produção y, em reais, para fabricar x unidades é dado pela expressão y = 4x + 10.", p: "Qual das alternativas contém o gráfico que representa a expressão do custo?", imgsAlt: {A:"imagns/Q_8a.png", B:"imagns/Q_8b.png", C:"imagns/Q_8c.png", D:"imagns/Q_8d.png", E:"imagns/Q_8e.png"}, resp: "A" },
+    { n: 9, t: "Efetuando-se as operações indicadas na expressão 1,73 + 6/2 + 0,27 - 1, chega-se ao resultado de", p: "", op: ["(A) 2", "(B) 3", "(C) 4", "(D) 6", "(E) 7"], resp: "C" },
+    { n: 10, t: "Marina leu um artigo sobre os impactos negativos do sedentarismo na saúde e decidiu adotar um estilo de vida mais ativo. Para melhorar seu progresso, ela fez um registro da quantidade de dias em que ia à academia durante o mês, usando uma tabela de pontos como incentivo. No final de cada dia, Marina recebe:  2 pontos positivos, se foi à academia;  3 pontos negativos, se faltou à academia. Os pontos se acumulam diariamente e, ao final do mês, se ela alcançar uma pontuação maiordo que zero, presenteia-se com um jantar no seu restaurante favorito.", p: "Se nos últimos 30 dias, Marina acumulou o total de 20 pontos, a quantidade de dias em que ela compareceu à academia foi", op: ["(A) 8", "(B) 10", "(C) 14", "(D) 18", "(E) 22"], resp: "E" },
+    { n: 11, t: "Em um projeto de urbanização, engenheiros estão planejando a pavimentação de um parque de formato quadrado com área total de 9 4 km². Para garantir um planejamento adequado, é necessário determinar o comprimento do lado desse parque.", p: "Qual o comprimento desse parque, em quilômetros?", op: ["(A) 9/16 km", "(B) 9/8 km", "(C) 3/2 km", "(D) 9/4 km", "(E) 9/2 km"], resp: "C" },
+    { n: 12, t: "Em um experimento, aplicando um determinado antibiótico em uma população de bactérias, conseguiu-se reduzir o número de bactérias a 2 −3 do seu valor inicial.", p: "Esse número também pode ser expresso como", op: ["(A) 0,002", "(B) ³√2", "(C) 1/9", "(D) 1/8", "(E) -8"], resp: "D" },
+    { n: 13, t: "Os animais de uma fazenda são separados em grupos de quantidades diferentes e colocados em áreas cercadas, numeradas de 1 a 5, que estão uma ao lado da outra. A quantidade de animais em cada área, forma uma sequência que está especificada na tabela.", imgEnunciado: "imagns/q_13.png", p: "A expressão algébrica que permite determinar a quantidade de animais em cada área dessa fazenda em relação ao número da área cercada (n) é", op: ["(A) 4n", "(B) 19n", "(C) n+3", "(D) 3n+1", "(E) 16n+3"], resp: "D" },
+    { n: 14, t: "Uma empresa tem dois sócios que dividem igualmente os lucros e os prejuízos. Eles produziram 250 produtos, com um custo de R$ 50,00 por unidade, e venderam tudo por R$ 8 000,00.", p: "Qual é o lucro ou prejuízo, em reais, para cada sócio?", op: ["(A) Prejuízo de R$ 2 250,00", "(B) Prejuízo de R$ 1 250,00", "(C) Lucro de R$ 3 375,00", "(D) Lucro de R$ 4 000,00", "(E) Lucro de R$ 4 500,00"], resp: "A" },
+    { n: 15, t: "Um cientista está conduzindo experimentos com partículas subatômicas. Durante uma análise, ele obteve que a medida do diâmetro de uma partícula corresponde a 0,00000000833 metros. Ao incluir esse número em seu relatório, ele observou que escrevê-lo na forma decimal seria inviável. Assim, seria necessário convertê-lo para a notação científica, a fim de facilitar a comunicação, diminuir a quantidade de dígitos a serem manipulados e tornar o processo mais eficiente.", p: "Qual o diâmetro, em metros, quando expresso como uma potência de base 10?", op: ["(A) 8,33 ⋅ 10⁻³", "(B) 8,33 ⋅ 10⁻⁸", "(C) 8,33 ⋅ 10⁻⁹", "(D) 8,33 ⋅ 10¹²", "(E) 8,33 ⋅ 10¹¹"], resp: "C" },
+    { n: 16, t: "Um estudante planeja se preparar para um concurso público e, ao realizar uma pesquisa minuciosa em plataformas de cursos preparatórios, depara-se com a seguinte promoção: a aquisição de qualquer um dos cursos permite que o cliente adquira um segundo curso, de valor idêntico ao primeiro, por um valor equivalente a 1/4 do valor original. O estudante tem um orçamento de até R$ 3 000,00 reservado para investir em seus estudos e deseja aproveitar a promoção para economizar dinheiro.", p: "Qual é o valor máximo que ele pode desembolsar na aquisição do primeiro curso, para poder ter acesso ao segundo curso?", op: ["(A) R$ 600,00", "(B) R$ 750,00", "(C) R$ 2 400,00", "(D) R$ 3 000,00", "(E) R$ 3 750,00"], resp: "C" },
+    { n: 17, t: "Um teatro organiza suas cadeiras em fileiras conforme o padrão mostrado na imagem abaixo. Observando a sequência, percebe-se que a primeira fileira possui 8 cadeiras, a segunda fileira possui 10 cadeiras, a terceira fileira possui 12 cadeiras, e assim por diante, seguindo um crescimento regular. ", imgEnunciado: "imagns/Q_17.png", p: "Seguindo esse padrão, quantas cadeiras há na 6ª fileira?", op: ["(A) 8", "(B) 16", "(C) 18", "(D) 36", "(E) 48"], resp: "C" },
+    { n: 18, t: "Um trabalhador recebe um salário mensal de R$ 4 500,00 e tem os seguintes gastos fixos:  Aluguel: R$ 1 500,00  Alimentação: R$ 900,00  Transporte: R$ 400,00 Ele deseja planejar seu orçamento de modo que os gastos com lazer não ultrapassem o valor restante do salário após as despesas fixas.", p: "Qual é a maior quantia que ele pode gastar com lazer sem ultrapassar seu salário?", op: ["(A) R$ 1 100,00", "(B) R$ 1 700,00", "(C) R$ 2 100,00", "(D) R$ 2 600,00", "(E) R$ 3 200,00"], resp: "B" },
+    { n: 19, t: "Um biólogo está conduzindo uma pesquisa e adicionou 3/4 de um reagente em um meio de cultura de bactérias para monitorar o comportamento dos microrganismos. Agora, ele pretende redigir um relatório científico expondo todos os seus resultados. Contudo, no relatório, ele planeja expressar todos os números racionais na forma de porcentagem.", p: "Qual valor ele deverá mencionar no relatório para representar a quantidade do reagente adicionado?", op: ["(A) 10%", "(B) 25%", "(C) 34%", "(D) 75%", "(E) 100%"], resp: "D" },
+    { n: 20, t: "Dois amigos foram assistir a uma partida de futebol e decidiram comprar cachorros-quentes e refrigerantes para aproveitar o evento. Um deles comprou 3 cachorros-quentes e 1 refrigerante, pagando um total de R$ 18,00. O outro comprou 2 cachorros-quentes e 1 refrigerante, pagando um total de R$ 13,00.", p: "Qual o preço de cada cachorro-quente?", op: ["(A) R$ 3,00", "(B) R$ 4,43", "(C) R$ 4,50", "(D) R$ 5,00", "(E) R$ 6,20"], resp: "D" },
+    { n: 21, t: "Na geração de grandes quantidades de energia, ela é inicialmente produzida em média tensão, cerca de 1,3 ⋅ 10⁴ volts. Para o transporte eficiente, a energia é elevada para até 5 ⋅ 10⁵ volts.", p: "Qual é a diferença, em volts, entre as tensões da energia elevada para o transporte eficiente e a energia produzida?", op: ["(A) 3,7 ⋅ 10¹", "(B) 3,7 ⋅ 10⁴", "(C) 4,87 ⋅ 10²", "(D) 4,87 ⋅ 10³", "(E) 4,87 ⋅ 10⁵"], resp: "E" },
+    { n: 22, t: "Em um experimento laboratorial, um cientista analisou o crescimento de uma bactéria e percebeu que sua biomassa inicial era de 0,125 mg. Para facilitar os cálculos, ele decidiu representar esse valor como uma potência. ", p: "Qual das opções abaixo corresponde corretamente a essa representação, em mg?", op: ["(A) 5⁻³", "(B) 10⁻²", "(C) 2⁻³", "(D) 2³", "(E) 5³"], resp: "C" },
+    { n: 23, t: "O chefe de um restaurante fará um doce que usa 4/5 de xícara de açúcar em sua receita.", p: "Para colocar a quantidade exata de açúcar descrita na receita em uma xícara medidora, ele deverá enchê-la até a marca com o número decimal", op: ["(A) 0,08", "(B) 0,45", "(C) 0,8", "(D) 4,5", "(E) 8,0"], resp: "C" },
+    { n: 24, t: "Uma espécie de planta cresce até as primeiras 3 semanas após o plantio, atingindo sua altura final após esse tempo. Durante o crescimento, a planta aumenta sua altura 1,5 vezes a cada semana, conforme o esquema, fora de escala, que mostra o crescimento de uma planta dessa espécie durante as 2 primeiras semanas, iniciando com altura de 2 cm.", imgEnunciado: "imagns/Q_24.png", p: "Qual altura da planta ao final das 3 semanas, em cm, aproximadamente?", op: ["(A) 3,00", "(B) 3,38", "(C) 4,50", "(D) 6,75", "(E) 9,00"], resp: "D" },
+    { n: 25, t: "O tempo médio de busca de um disco rígido atual é de aproximadamente 8 000 × 10−9 segundos.", p: "Qual é a representação decimal, em segundos, do tempo médio de busca de um disco rígido atual?", op: ["(A) 0,00000000008", "(B) 0,0000000008", "(C) 0,000008", "(D) 0,00008", "(E) 0,0008"], resp: "C" },
+    { n: 26, t: "Dois amigos estão avaliando dois planos telefônicos oferecidos pela mesma operadora: Plano I e Plano II. O Plano I tem uma taxa mensal de R$ 30,00 e cobra R$ 0,40 por minuto utilizado. Já o Plano II tem uma taxa mensal de R$ 60,00 e cobra R$ 0,10 por minuto utilizado. Para ajudar os amigos a comparar os planos, a empresa de telefonia apresentou a eles uma representação gráfica das cobranças de cada opção em um mesmo plano cartesiano, em que o eixo horizontal representa a quantidade de minutos utilizados e o eixo vertical representa o valor da cobrança mensal.", p: "Qual das representações gráficas foi apresentada pela empresa?", imgsAlt: {A:"imagns/q_26a.png", B:"imagns/Q_26b.png", C:"imagns/Q_26c.png", D:"imagns/Q_26d.png", E:"imagns/Q_26e.png"}, resp: "B" },
+    { n: 27, t: "Paulo precisa realizar uma soma com ½ em sua calculadora. Para facilitar o cálculo e evitar possíveis erros, ele decide converter a fração para sua forma decimal antes de realizar a operação.", p: "Qual é a representação dessa fração em sua forma decimal?", op: ["(A) 0,12", "(B) 0,2", "(C) 0,5", "(D) 1,2", "(E) 2,1"], resp: "C" },
+    { n: 28, t: "Bianca realizou um teste de lógica em uma das etapas para a obtenção de sua carteira de motorista. Na primeira questão desse teste, ela deveria observar uma sequência de figuras que seguia um mesmo padrão. Para acertar a questão, ela precisava descobrir o padrão e encontrar a quantidade de quadradinhos preenchidos de preto da figura 5. As três primeiras figuras dessa sequência são:", imgEnunciado: "imagns/Q_28.png", p: "Quantos quadradinhos preenchidos de preto deverão compor a Figura 5?", op: ["(A) 15", "(B) 16", "(C) 19", "(D) 20", "(E) 35"], resp: "C" }
+];
+
+function iniciar() {
+    // 1. A TRAVA: Verifica se o aluno já fez o simulado neste aparelho
+    if (localStorage.getItem("simulado_enviado") === "true") {
+        alert("❌ Você já realizou e enviou este simulado! Não é possível fazer novamente.");
+        return;
+    }
+
+    const nome = document.getElementById('nome_aluno').value;
+    if(!nome.trim()) return alert("Digite seu nome antes de iniciar!"); 
+    
+    document.getElementById('boas-vindas').innerText = "Aluno(a): " + nome;
+    document.getElementById('tela-cadastro').classList.add('hidden');
+    document.getElementById('tela-simulado').classList.remove('hidden');
+
+    const lista = document.getElementById('lista-questoes');
+    // Limpa a lista antes de carregar (previne duplicar se clicar duas vezes rápido)
+    lista.innerHTML = ""; 
+    
+    questoesData.forEach(q => {
+        let html = `<div class="questao"><div class="texto-enunciado"><strong>QUESTÃO ${q.n}</strong><br><br>${q.t}</div>`;
+        if(q.imgEnunciado) html += `<div class="img-container"><img src="${q.imgEnunciado}"></div>`;
+        if(q.p) html += `<div class="pergunta-final">${q.p}</div>`;
+        
+        if(q.imgsAlt) {
+            html += `<div class="grid-imgs">`;
+            for(let l in q.imgsAlt) {
+                html += `<label class="card-img"><input type="radio" name="q${q.n}" value="${l}"><strong>(${l})</strong><img src="${q.imgsAlt[l]}"></label>`;
+            }
+            html += `</div>`;
+        } else {
+            html += `<div class="alternativas-lista">`;
+            ["A","B","C","D","E"].forEach((letra, i) => { 
+                if(q.op[i]) html += `<label><input type="radio" name="q${q.n}" value="${letra}"> ${q.op[i]}</label>`; 
+            });
+            html += `</div>`;
+        }
+        html += `</div>`;
+        lista.innerHTML += html;
+    });
+}
+
+function finalizar() {
+    const nome = document.getElementById('nome_aluno').value;
+    let nota = 0;
+    
+    // Calcula a nota
+    questoesData.forEach(q => {
+        const sel = document.querySelector(`input[name="q${q.n}"]:checked`);
+        if(sel && sel.value === q.resp) nota++;
+    });
+
+    // Desativa o botão para evitar envio duplo
+    const btn = document.getElementById('btn-finalizar');
+    btn.innerText = "ENVIANDO RESPOSTAS, AGUARDE...";
+    btn.disabled = true;
+
+    // Link do seu Banco de Dados
+    const urlScript = "https://script.google.com/macros/s/AKfycbyW5AJ1fLSNRsU7zexSocfg8So15vEb49-0RGkIFKjhaWcprvdFuvyQofi7i0Ytm_mg/exec";
+
+    // Envia os dados
+    fetch(urlScript, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome: nome, nota: nota })
+    }).then(() => {
+        // 2. A TRAVA: Salva no celular do aluno que ele já enviou a prova
+        localStorage.setItem("simulado_enviado", "true");
+        
+        alert("Simulado finalizado! Suas respostas foram enviadas com sucesso para o professor.");
+        location.reload(); 
+    }).catch(error => {
+        alert("Houve um erro de conexão. Verifique sua internet e tente clicar em finalizar novamente.");
+        btn.innerText = "FINALIZAR E ENVIAR RESPOSTAS";
+        btn.disabled = false;
+    });
+}
+</script>
+</body>
+</html>
